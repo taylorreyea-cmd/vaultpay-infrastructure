@@ -6,5 +6,14 @@ variable "vpc_cidr" {
 variable "public_subnet_cidrs" {
   description = "List of CIDR blocks for the public subnets"
   type        = list(string)
-  
+}
+
+variable "app_private_subnet_cidrs" {
+  description = "List of CIDR blocks for the app-private subnets"
+  type        = list(string)
+}
+
+variable "db_private_subnet_cidrs" {
+  description = "List of CIDR blocks for the db-private subnets"
+  type        = list(string)
 }
