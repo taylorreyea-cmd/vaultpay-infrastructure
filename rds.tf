@@ -27,3 +27,32 @@ resource "aws_security_group" "rds" {
     Project = var.project_name
   }
 }
+
+resource "aws_db_instance" "main" {
+  identifier                  = "${var.project_name}-postgres-db"
+  engine                      = "postgres"
+  engine_version              = "16.3"
+  instance_class              = "db.t4g.micro"
+  allocated_storage           = 20
+  storage_type                = "gp3"
+  storage_encrypted           = true
+
+  db_name                     = "vaultpay"
+  username                    = "vaultpay_admin"
+  manage_master_user_password = true
+
+  db_subnet_group_name        = aws_db_subnet_group.main.name
+  vpc_security_group_ids      = [aws_security_group.rds.id]
+  publicly_accessible         = false
+
+  multi_az                    = var.multi_az
+  backup_retention_period     = var.backup_retention_period
+  deletion_protection         = var.deletion_protection
+  skip_final_snapshot         = var.skip_final_snapshot
+
+  tags = {
+    Name    = "${var.project_name}-postgres-db"
+    Project = var.project_name
+  }
+}
+

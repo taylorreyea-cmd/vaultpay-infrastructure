@@ -22,3 +22,23 @@ variable "db_private_subnet_cidrs" {
   description = "List of CIDR blocks for the db-private subnets"
   type        = list(string)
 }
+
+variable "multi_az" {
+  description = "Enable Multi-AZ deployment for RDS"
+  type        = bool
+}
+
+variable "backup_retention_period" {
+  description = "Number of days to retain automated backups"
+  type        = number
+}
+
+variable "deletion_protection" {
+  description = "Prevent accidental deletion of the RDS instance"
+  type        = bool
+}
+
+variable "skip_final_snapshot" {
+  description = "Skip final snapshot when destroying the RDS instance"
+  type        = bool
+}
