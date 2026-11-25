@@ -22,6 +22,14 @@ resource "aws_security_group" "rds" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+   ingress {
+    description = "Allow inbound PostgreSQL traffic from VaultPay application-tier subnets"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = var.app_private_subnet_cidrs
+  }
+
   tags = {
     Name    = "${var.project_name}-rds-sg"
     Project = var.project_name
@@ -30,7 +38,7 @@ resource "aws_security_group" "rds" {
 resource "aws_db_instance" "main" {
   identifier                  = "${var.project_name}-postgres-db"
   engine                      = "postgres"
-  engine_version              = "16.3"
+  engine_version              = "18"
   instance_class              = "db.t4g.micro"
   allocated_storage           = 20
   storage_type                = "gp3"
