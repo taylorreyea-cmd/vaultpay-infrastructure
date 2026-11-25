@@ -27,7 +27,6 @@ resource "aws_security_group" "rds" {
     Project = var.project_name
   }
 }
-
 resource "aws_db_instance" "main" {
   identifier                  = "${var.project_name}-postgres-db"
   engine                      = "postgres"
@@ -37,8 +36,8 @@ resource "aws_db_instance" "main" {
   storage_type                = "gp3"
   storage_encrypted           = true
 
-  db_name                     = "vaultpay"
-  username                    = "vaultpay_admin"
+  db_name                     = var.db_name
+  username                    = var.db_username
   manage_master_user_password = true
 
   db_subnet_group_name        = aws_db_subnet_group.main.name
@@ -51,8 +50,9 @@ resource "aws_db_instance" "main" {
   skip_final_snapshot         = var.skip_final_snapshot
 
   tags = {
-    Name    = "${var.project_name}-postgres-db"
+    Name    = "${var.project_name}-db-instance"
     Project = var.project_name
   }
 }
+
 
