@@ -22,3 +22,4 @@ variable "db_private_subnet_cidrs" {
   description = "List of CIDR blocks for the db-private subnets"
   type        = list(string)
 }
+
