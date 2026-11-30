@@ -52,3 +52,14 @@ variable "skip_final_snapshot" {
   description = "Whether to skip the final snapshot when the instance is destroyed."
   type        = bool
 }
+variable "ecr_force_delete" {
+  description = "Allow terraform destroy to delete the ECR repository even if it contains images"
+  type        = bool
+  default     = false
+}
+
+variable "s3_force_destroy" {
+  description = "Allow terraform destroy to delete the S3 bucket even if it contains objects"
+  type        = bool
+  default     = false
+}
