@@ -7,3 +7,8 @@ output "runtime_bucket_name" {
   description = "Name of the S3 bucket holding VaultPay runtime data"
   value       = aws_s3_bucket.main.id
 }
+
+output "alb_dns_name" {
+  description = "DNS name of the Application Load Balancer"
+  value       = aws_lb.alb.dns_name
+}
