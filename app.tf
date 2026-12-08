@@ -26,15 +26,6 @@ resource "aws_security_group" "app_sg" {
   }
 }
 
-#2 Fetch the latest AL2023 ARM64 AMI ID from SSM Parameter Store
-data "aws_ssm_parameter" "al2023_arm64" {
-  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
-}
-
-#3 Discover the region configured on the AWS provider
-data "aws_region" "current" {
-
-}
 resource "aws_launch_template" "app" {
   name_prefix            = "${var.project_name}-app-"
   image_id               = data.aws_ssm_parameter.al2023_arm64.value

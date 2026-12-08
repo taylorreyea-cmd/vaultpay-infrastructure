@@ -1,5 +1,3 @@
-data "aws_caller_identity" "current" {}
-
 resource "aws_ecr_repository" "main" {
   name         = var.project_name
   force_delete = var.ecr_force_delete
