@@ -13,11 +13,6 @@ variable "db_private_subnet_ids" {
   type        = list(string)
 }
 
-variable "app_private_subnet_cidrs" {
-  description = "List of application-tier CIDR blocks allowed to connect to PostgreSQL"
-  type        = list(string)
-}
-
 variable "db_name" {
   description = "Name of the initial PostgreSQL database"
   type        = string
@@ -46,4 +41,9 @@ variable "deletion_protection" {
 variable "skip_final_snapshot" {
   description = "Skip final snapshot when destroying the RDS instance"
   type        = bool
+}
+
+variable "app_security_group_id" {
+  description = "ID of the application security group allowed to reach the database"
+  type        = string
 }
