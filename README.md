@@ -4,27 +4,52 @@ Production-style AWS infrastructure for a FinTech transaction platform, built en
 
 ```mermaid
 flowchart TB
-    users["Internet users"] -->|"HTTP 80"| alb
+    users["Internet users"] -->|"HTTP 80"| igw["Internet gateway"]
 
-    subgraph vpc["VPC 10.0.0.0/20, two Availability Zones"]
-        subgraph pub["Public subnets"]
-            alb["Application Load Balancer"]
-            nat["NAT gateway"]
+    subgraph vpc["VPC 10.0.0.0/20"]
+        subgraph aza["Availability Zone us-east-1a"]
+            subgraph pub_a["Public subnet"]
+                alb_a["Load balancer"]
+                nat["NAT gateway"]
+            end
+            subgraph app_a["App private subnet"]
+                web_a["VaultPay app"]
+            end
+            subgraph db_a["DB private subnet"]
+                rds_a[("PostgreSQL primary")]
+            end
         end
-        subgraph app["App private subnets"]
-            asg["Auto Scaling Group: 2 x t4g.small, VaultPay container in Docker"]
-        end
-        subgraph db["DB private subnets"]
-            rds[("RDS PostgreSQL")]
+        subgraph azb["Availability Zone us-east-1b"]
+            subgraph pub_b["Public subnet"]
+                alb_b["Load balancer"]
+            end
+            subgraph app_b["App private subnet"]
+                web_b["VaultPay app"]
+            end
+            subgraph db_b["DB private subnet"]
+                rds_b[("PostgreSQL standby, prod only")]
+            end
         end
     end
 
-    alb --> asg
-    asg -->|"5432"| rds
-    asg -.->|"outbound only"| nat
-    ecr["ECR image registry"] -.->|"image pull"| asg
-    sm["Secrets Manager"] -.->|"DB password"| asg
-    s3["S3 runtime bucket"] -.->|"alert reports"| asg
+    subgraph managed["Managed services used by the app tier"]
+        ecr["ECR: container image"]
+        sm["Secrets Manager: DB password"]
+        s3["S3: alert reports"]
+        iam["IAM role: instance identity"]
+    end
+
+    igw --> alb_a
+    igw --> alb_b
+    alb_a --> web_a
+    alb_b --> web_b
+    web_a -->|"5432"| rds_a
+    web_b -->|"5432"| rds_a
+    rds_a -.->|"replication"| rds_b
+    web_a -.->|"outbound only"| nat
+    web_b -.->|"outbound only"| nat
+    managed -.-> web_a
+    managed -.-> web_b
 ```
 
 ## Overview
@@ -38,7 +63,7 @@ A customer request comes in through an Application Load Balancer in the public s
 ## Key design decisions
 
 - **The database trusts an identity, not an address range.** The database security group accepts port 5432 only from the application security group. Anything else placed in the same subnets gets no database access.
-- **Only the load balancer is public.** The app servers and the database have no public addresses. Traffic follows a fixed chain: internet to load balancer, load balancer to app, app to database.
+- **Only the load balancer is public.** The app servers and the database have no public addresses, and the database subnets have no route out to the internet at all. Traffic follows a fixed chain: internet to load balancer, load balancer to app, app to database.
 - **No secrets in the code.** The database password is created and held by AWS Secrets Manager (`manage_master_user_password`), and the app fetches it at runtime through its IAM role.
 - **Least-privilege IAM.** The instance role can read one specific secret and write only to the `reports/` prefix of one specific S3 bucket.
 - **No SSH.** Servers are reached through AWS Systems Manager Session Manager, so there are no key pairs to manage and port 22 is never open. Every session is logged in CloudTrail.
@@ -141,6 +166,7 @@ terraform destroy -var-file=env_vars/dev.tfvars
 - HTTPS on the load balancer with an ACM certificate
 - `moved` blocks for refactors instead of destroy and rebuild, so a running stack is never touched
 - Separate state per environment
+- One NAT gateway per Availability Zone, so an AZ failure doesn't cut off outbound access for the other zone (this build uses a single NAT to keep dev costs down)
 - A CI/CD pipeline that runs `terraform plan` on pull requests
 - Centralized logging and monitoring
 
